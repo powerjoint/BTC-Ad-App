@@ -712,6 +712,17 @@ html, body {
 ::-webkit-scrollbar-track { background: var(--bg); }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
 
+/* SCREEN FOOTER */
+.screen-footer {
+  width: 100%;
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-dim);
+  padding: 10px 0 4px;
+  opacity: 0.6;
+  letter-spacing: 1px;
+}
+
 /* MINING ANIM */
 .mining-wrap {
   text-align: center;
@@ -998,6 +1009,7 @@ html, body {
         <span class="topic-chip">Raspberry Pi</span>
       </div>
     </div>
+    <div class="screen-footer">© Frank Steyer</div>
   </div>
 </div>
 
@@ -1023,6 +1035,7 @@ html, body {
     <button class="btn-prev" id="btn-prev" onclick="prevStep()">←</button>
     <button class="btn-next" id="btn-next" onclick="nextStep()">WEITER →</button>
   </div>
+  <div class="screen-footer" style="position:fixed;bottom:72px;left:0;right:0;z-index:19;pointer-events:none;">© Frank Steyer</div>
 </div>
 
 <!-- ══════════════════════════════ COMPLETE ══════════════════════════════ -->
@@ -1048,6 +1061,7 @@ html, body {
       </div>
     </div>
     <button class="btn-primary" id="btn-complete-next" onclick="afterComplete()">WEITER</button>
+    <div class="screen-footer">© Frank Steyer</div>
   </div>
 </div>
 
@@ -1062,20 +1076,20 @@ html, body {
   <div class="summary-content">
     <div class="summary-hero">
       <div class="summary-emoji">₿🎓</div>
-      <div class="summary-title">Bitcoin-Experte!</div>
-      <div class="summary-text">Du hast alle 4 Tage erfolgreich abgeschlossen. Du kennst jetzt Bitcoin von innen und außen – Blockchain, Wallets, Seeds und die Zukunft des Geldes.</div>
+      <div class="summary-title">Meld' dich an!!</div>
+      <div class="summary-text">Ich freue mich auf deine Teilnahme und darauf, dass du diesen zukunftsträchtigen Wertspeicher kennenlernen willst. St.</div>
     </div>
     <div class="summary-section">
       <div class="summary-sec-title">📊 Deine Statistiken</div>
       <div class="summary-stats">
-        <div class="sstat"><div class="sstat-val">400</div><div class="sstat-lbl">XP gesamt</div></div>
-        <div class="sstat"><div class="sstat-val">40</div><div class="sstat-lbl">₿ Satoshi</div></div>
-        <div class="sstat"><div class="sstat-val">4</div><div class="sstat-lbl">Tage</div></div>
-        <div class="sstat"><div class="sstat-val">24</div><div class="sstat-lbl">Lektionen</div></div>
+        <div class="sstat"><div class="sstat-val" id="stat-xp">0</div><div class="sstat-lbl">XP gesamt</div></div>
+        <div class="sstat"><div class="sstat-val" id="stat-coins">0</div><div class="sstat-lbl">₿ Satoshi</div></div>
+        <div class="sstat"><div class="sstat-val" id="stat-correct">0</div><div class="sstat-lbl">✅ Richtig</div></div>
+        <div class="sstat"><div class="sstat-val" id="stat-wrong">0</div><div class="sstat-lbl">❌ Falsch</div></div>
       </div>
     </div>
     <div class="summary-section">
-      <div class="summary-sec-title">✅ Was du gelernt hast</div>
+      <div class="summary-sec-title">✅ Was du lernen wirst:</div>
       <div class="checklist">
         <div class="check-item"><span class="check-icon">⛓️</span>Wie die Blockchain funktioniert</div>
         <div class="check-item"><span class="check-icon">💰</span>Bitcoin als Wertspeicher verstehen</div>
@@ -1087,6 +1101,7 @@ html, body {
       </div>
     </div>
     <button class="btn-primary" style="width:100%;margin-top:8px" onclick="goTo('map-screen')">← ZURÜCK ZUR ÜBERSICHT</button>
+    <div class="screen-footer">© Frank Steyer</div>
   </div>
 </div>
 
@@ -1100,6 +1115,8 @@ const state = {
   daysCompleted: [],
   dayProgress: {1:0, 2:0, 3:0, 4:0},
   quizAnswered: false,
+  quizCorrectCount: 0,
+  quizWrongCount: 0,
 };
 
 // ══════════════════════════ CURRICULUM ══════════════════════════
@@ -1713,11 +1730,19 @@ function answerQuiz(index) {
   if(correct) {
     feedback.className = 'quiz-feedback show ok';
     feedback.innerHTML = step.feedback_ok;
+    state.coins += 10;
+    state.xp += 20;
+    state.quizCorrectCount++;
+    document.getElementById('coin-display').textContent = state.coins;
+    document.getElementById('global-xp-bar').style.width = Math.min(state.xp / 400 * 100, 100) + '%';
+    document.getElementById('global-xp-text').textContent = state.xp + ' / 400';
     spawnCoins(10);
-    showAchievement('🎯','Richtig!','+10 Satoshi verdient');
+    showAchievement('🎯','Richtig!','+10 Satoshi, +20 XP');
   } else {
     feedback.className = 'quiz-feedback show nope';
     feedback.innerHTML = step.feedback_nope;
+    state.quizWrongCount++;
+    showAchievement('❌','Falsch!','Kein Bonus – versuch es weiter!');
   }
 
   document.getElementById('btn-next').disabled = false;
@@ -1783,6 +1808,11 @@ function completeDay() {
 
 function afterComplete() {
   if(state.currentDay === 4 && state.daysCompleted.length === 4) {
+    document.getElementById('stat-xp').textContent = state.xp;
+    document.getElementById('stat-coins').textContent = state.coins;
+    document.getElementById('stat-correct').textContent = state.quizCorrectCount;
+    document.getElementById('stat-wrong').textContent = state.quizWrongCount;
+    document.getElementById('coin-display2').textContent = state.coins;
     goTo('summary-screen');
   } else {
     goTo('map-screen');
